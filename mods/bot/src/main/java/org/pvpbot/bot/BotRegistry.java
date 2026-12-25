@@ -27,8 +27,23 @@ public final class BotRegistry {
 
     /** Spawns a Carpet fake player at the command source's position and starts tracking it. */
     public static boolean spawn(MinecraftServer server, String name, ServerCommandSource source) {
-        if (BOTS.contains(name) || server.getPlayerManager().getPlayer(name) != null) {
-            return false;
+        ServerPlayerEntity existing = server.getPlayerManager().getPlayer(name);
+        if (existing != null) {
+            boolean fake = BOTS.contains(name) || existing.getClass().getName().startsWith("carpet.patches.");
+            if (!fake || existing.isAlive()) {
+                return false; // name taken by an online player, or the bot is already alive
+            }
+            // A dead fake-player entity still lingering in the player list: drop it before spawning a fresh one.
+            forget(name, server);
+            try {
+                server.getCommandManager().getDispatcher()
+                        .execute("player " + name + " kill", server.getCommandSource());
+            } catch (Exception ignored) {
+            }
+        } else if (BOTS.contains(name)) {
+            // The bot died or vanished and the periodic cleanup has not dropped it yet. Forget the stale entry
+            // now, otherwise `pvpbot spawn` right after a duel (kit buttons) would silently refuse to respawn it.
+            forget(name, server);
         }
         var dispatcher = server.getCommandManager().getDispatcher();
         String dimension = source.getWorld().getRegistryKey().getValue().toString();
