@@ -12,7 +12,7 @@ from .config import preset, SeqConfig, N_HEADS
 from .model import SeqPolicyNet, KVCache, build_causal_mask
 from .vocab import (ItemVocab, N_SLOTS, ITEM_NUM_DIM, EMPTY, UNKNOWN, MODES,
                     encode_inv_move, decode_inv_move, INV_MOVE_CHOICES, SLOT_MAIN, SLOT_OFFHAND)
-from .features import (STATE_DIM, state_from_raw, items_from_raw, pack_inventory, synthetic_match, prev_actions)
+from .features import (STATE_DIM, pack_inventory, synthetic_match, prev_actions)
 from .sampler import iter_chunks, collate_chunks, episodes_of, concat_matches
 
 
@@ -164,69 +164,6 @@ def test_item_vocab_flexible():
         logits, _ = net(state, iid, inum, prev, ev, age)
     assert torch.isfinite(logits).all()
     print(f"item vocab OK ({n0} default items, ids grow without changing shape)")
-
-
-def test_raw_adapter():
-    import bridge as B
-    import features as old
-    rng = np.random.default_rng(0)
-    n = 7
-    def mk():
-        o = np.zeros((n, B.RAW), np.float32)
-        o[:, B.X], o[:, B.Y], o[:, B.Z] = rng.normal(0, 3, n), rng.normal(0, 1, n), rng.normal(0, 3, n)
-        o[:, B.VX:B.VZ + 1] = rng.normal(0, 0.2, (n, 3))
-        o[:, B.YAW] = rng.uniform(-180, 180, n)
-        o[:, B.PITCH] = rng.uniform(-90, 90, n)
-        o[:, B.HP] = rng.uniform(1, 20, n)
-        o[:, B.JEDZENIE] = rng.uniform(0, 20, n)
-        o[:, B.NASYCENIE] = rng.uniform(0, 5, n)
-        o[:, B.PASEK] = rng.uniform(0, 1, n)
-        o[:, B.HURT] = rng.uniform(0, 10, n)
-        o[:, B.NIETYK] = rng.uniform(0, 20, n)
-        o[:, B.ZIEMIA] = rng.integers(0, 2, n)
-        o[:, B.SPRINT] = rng.integers(0, 2, n)
-        o[:, B.CELUJE] = rng.integers(0, 2, n)
-        o[:, B.KUCA] = rng.integers(0, 2, n)
-        o[:, B.BRON] = rng.integers(0, 3, n)
-        o[:, B.ZBROJA] = rng.choice([0, 20], n)
-        o[:, B.SLOT] = rng.integers(0, 9, n)
-        o[:, B.TRZYMA] = rng.integers(0, 13, n)
-        o[:, B.UZYWA] = rng.integers(0, 2, n)
-        o[:, B.UZYCIE] = rng.integers(0, 40, n)
-        o[:, B.BLOKUJE] = rng.integers(0, 2, n)
-        o[:, B.TARCZA_CD] = rng.uniform(0, 1, n)
-        o[:, B.STRZALY] = rng.integers(0, 17, n)
-        o[:, B.JABLKA] = rng.integers(0, 3, n)
-        o[:, B.STEKI] = rng.integers(0, 9, n)
-        o[:, B.BLOKI] = rng.integers(0, 33, n)
-        o[:, B.ZESTAW] = 255
-        o[:, B.HAK] = rng.integers(0, 3, n)
-        o[:, B.STRZALA_JEST] = rng.integers(0, 2, n)
-        o[:, B.WIADRO] = rng.integers(0, 3, n)
-        o[:, B.LECZENIE] = rng.integers(0, 4, n)
-        o[:, B.MIKSTURA] = rng.integers(0, 11, n)
-        o[:, B.MIKSTURA_ILE] = rng.integers(0, 3, n)
-        o[:, B.VOKSELE:B.VOKSELE + 75] = rng.integers(0, 2, (n, 75))
-        o[:, B.MAPA_H:B.MAPA_H + B.N_MAPA] = rng.integers(-6, 4, (n, 49))
-        o[:, B.MAPA_L:B.MAPA_L + B.N_MAPA] = rng.integers(0, 2, (n, 49))
-        o[:, B.WIDZI:B.WIDZI + 4] = rng.integers(0, 2, (n, 4))
-        return o
-    obs, on = mk(), mk()
-    t_ep = rng.integers(0, 1200, n).astype(np.float32)
-    bilans = rng.normal(0, 5, n).astype(np.float32)
-    prawy = rng.integers(0, 2, n).astype(np.float32)
-    lag = rng.normal(0, 0.3, (n, 18)).astype(np.float32)
-    st = state_from_raw(obs, on, t_ep=t_ep, bilans=bilans, prawy=prawy, lag=lag)
-    assert st.shape == (n, STATE_DIM) and np.isfinite(st).all(), (st.shape, np.isfinite(st).all())
-    # first 41 columns must equal the old cechy_ticku
-    old_tick = old.cechy_ticku(obs, t_ep, on, celuje=obs[:, B.CELUJE], hp_on=on[:, B.HP])
-    d = np.abs(st[:, :41] - old_tick).max()
-    assert d < 1e-4, d
-    v = ItemVocab()
-    ids, nums = items_from_raw(obs, on, v)
-    assert ids.shape == (n, N_SLOTS) and nums.shape == (n, N_SLOTS, ITEM_NUM_DIM)
-    assert ids.max() < len(v) and np.isfinite(nums).all()
-    print(f"RAW adapter OK (state {st.shape}, old tick max diff {d:.1e}, item ids {ids.shape})")
 
 
 def test_sampler_and_collate():
@@ -423,7 +360,7 @@ def test_delayed_labels_and_aux_loss():
 def main():
     t0 = time.time()
     tests = [test_presets, test_forward_shapes, test_causality_and_window, test_kv_cache_equivalence,
-             test_masking_padding, test_item_vocab_flexible, test_raw_adapter, test_sampler_and_collate,
+             test_masking_padding, test_item_vocab_flexible, test_sampler_and_collate,
              test_prev_action_no_leak, test_inv_move_head, test_full_inventory_buhc, test_synthetic_modes_and_balance,
              test_qkv_mlp, test_latency_conditioning_and_factored_inv_move, test_delayed_labels_and_aux_loss]
     for t in tests:

@@ -32,9 +32,8 @@ Everything is meant to end up in a single mod. Until then the components stay se
 | `mods/bot/` | deployment | **pvpbot** (Fabric 1.21.11, server-side): Carpet fake-player bot driven tick-by-tick by the policy server (NeuralBridge TCP protocol), skin sync, shield/crit fixes |
 | `mods/recorder/` | recording | **pvprecorder** (Fabric 1.21.11, client-side): records duels to `.jsonl.gz`, optional auto-battle through the policy server |
 | `training/` | training | Python package `seq/`: dataset conversion (`recorder_dataset`), BC training (`train_bc`), evaluation (`eval_compare`, `audit_stun`, `eval_wins`), policy server (`play_bot`), model/tests |
-| `tools/` | ops | `singleplayer/` test-map builder & scripts, `deploy/` jar deploy scripts, `run_policy.ps1`, `monitor-match.ps1` |
+| `tools/` | ops | `singleplayer/` test-map builder & docs, `deploy/` jar deploy scripts, `monitor-match.ps1` |
 | `docs/` | docs | [architecture](docs/architecture.md), [roadmap](docs/roadmap.md), and `research/` (detailed experiment log, Chinese) |
-| `legacy/26.3/` | reference | The original 26.3 PPO self-play stack (`pvpmost` arena server mod, `pvppilot` client mod, PPO training scripts, old docs). Kept for reference / RL groundwork, not used by the 1.21.11 pipeline |
 
 ## Quick start (current pipeline)
 

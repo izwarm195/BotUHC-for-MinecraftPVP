@@ -57,7 +57,7 @@ def decode_inv_move(code: int):
 MODES = ["sword", "shield_axe", "buhc"]
 MODE_UNKNOWN = -1
 
-# Default vocabulary: common 26.3 / 1.21.11 PvP, shield-axe and BUHC items. Extend with ItemVocab.extend() or JSON.
+# Default vocabulary: common 1.21.11 PvP, shield-axe and BUHC items. Extend with ItemVocab.extend() or JSON.
 DEFAULT_ITEMS = [
     "diamond_sword", "diamond_axe", "iron_sword", "iron_axe", "netherite_sword", "netherite_axe",
     "stone_sword", "stone_axe", "wooden_sword", "wooden_axe", "golden_sword", "golden_axe",

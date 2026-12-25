@@ -3,7 +3,7 @@ from dataclasses import dataclass, asdict, fields
 
 from .vocab import INV_MOVE_CHOICES, N_SLOTS
 
-# Action heads: the 9 original 26.3 heads (features.GLOWY) plus the BUHC inventory-move head.
+# Action heads: the 9 base heads plus the BUHC inventory-move head.
 #   movement(9), jump, sprint, attack, sneak, yaw(15), pitch(9), slot(10), right button(3), inv_move(325)
 GLOWY_BASE = (9, 2, 2, 2, 2, 15, 9, 10, 3)
 GLOWY = GLOWY_BASE + (INV_MOVE_CHOICES,)

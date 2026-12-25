@@ -45,7 +45,7 @@ assert _cursor == STATE_DIM == 536
 ENV_GROUPS = ("terrain", "blocks", "water", "lava", "cobweb")
 ENV_DIM = sum(n for name, n in STATE_GROUPS if name in ENV_GROUPS)   # 398 dims left zero for shield-axe
 
-# Action bins: same as the old 26.3 policy (features.RUCH / YAW_PROGI / PITCH_PROGI).
+# Action bins: yaw / pitch delta bins and the 3x3 movement grid of the action space.
 YAW_PROGI = np.array([-45, -30, -20, -12, -6, -3, -1, 0, 1, 3, 6, 12, 20, 30, 45], np.float32)
 PITCH_PROGI = np.array([-20, -10, -5, -2, 0, 2, 5, 10, 20], np.float32)
 MOVES = np.array([(p, b) for p in (-1, 0, 1) for b in (-1, 0, 1)], np.float32)   # (forward, strafe +1 = left)

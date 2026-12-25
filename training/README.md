@@ -14,7 +14,7 @@ online policy server. Everything lives in the Python package `seq/`.
 | Module | Purpose |
 |---|---|
 | `recorder_dataset.py` | `pvprecorder` `.jsonl.gz` → match `.npz` conversion (state 536-dim, 43 item slots, 10 action heads) |
-| `features.py` | `STATE_GROUPS` layout (536 dims) used by conversion, training and `play_bot` |
+| `features.py` | `STATE_GROUPS` layout (536 dims), inventory packing (`pack_inventory`) and synthetic data (`synthetic_match`) |
 | `vocab.py` | item vocabulary, slot constants, inventory-move encoding |
 | `config.py` | model configs and presets (`S`, `M`, `M2`, `M4`, `L`) |
 | `model.py` | `SeqPolicyNet` (transformer with KV cache, GQA, RoPE, 9 heads + inv_move + aux aim) |

@@ -43,8 +43,7 @@ One JSON object per line; the mod is the TCP client, Python is the server on `12
 - python -> mod: `{"id":N,"a":[10 action indices]}` (movement, jump, sprint, attack, sneak, yaw bin, pitch bin, hotbar slot, right button, inventory move)
 
 The observation is sampled at `END_SERVER_TICK` and the action is applied at `START_SERVER_TICK` of the
-next tick. The schema is identical to `pvprecorder` and the 26.3 training bridge, so the Python
-`seq.play_bot` side needs no changes.
+next tick. The schema is identical to `pvprecorder`, so the Python `seq.play_bot` side needs no changes.
 
 ## Behaviour notes
 

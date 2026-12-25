@@ -70,11 +70,3 @@ The observation schema is shared with the recorder (`pvprecorder` v2), so the sa
   calibration file `<ckpt>.cw.json` used by the policy server to undo class-weight bias.
 - **Serving** (`training/seq/play_bot.py`): rolling 200-tick window + KV cache, match-tick input,
   `{"type":"reset"}` clears the window; `--log-obs` writes per-tick obs/action JSONL for debugging.
-
-## Legacy 26.3 stack
-
-`legacy/26.3/` holds the original upstream research stack (Java 26.3 `pvpmost` server arena mod,
-`pvppilot` client assistant mod, PPO self-play training scripts `train.py` / `show.py` / `assistant.py`
-and their docs). It uses a different observation/action space (508-dim state, 9 heads) and is not
-connected to the 1.21.11 behaviour-cloning pipeline; it is kept as reference and as groundwork for
-the reinforcement-learning stage.

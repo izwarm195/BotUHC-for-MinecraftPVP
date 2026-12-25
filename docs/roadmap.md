@@ -43,7 +43,7 @@ Goal: continue improving the pretrained policy by playing instead of imitating.
 - Open questions to settle before implementation: reward shaping (damage, shield breaks, win/loss),
   episode control (duel start/reset via `/pvpbot neural <bot> reset`), throughput (server tick
   pacing vs. policy latency), and keeping the BC policy as a KL/behaviour anchor.
-- `legacy/26.3/` contains the earlier PPO self-play stack as a reference for the RL machinery.
+- The RL loop is built on the same 1.21.11 stack (mods/bot + training/seq); no separate legacy stack is kept.
 
 ## Stage 4 — One mod
 

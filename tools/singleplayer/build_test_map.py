@@ -1,9 +1,7 @@
-"""Generate the singleplayer test-map datapack functions (circular arena, 3 kits, tick reset).
+"""Generate the 1.21.11 singleplayer test-map datapack functions (circular arena, 3 kits, tick reset).
 
-Supports two targets (see TARGETS):
-  - 26.3   -> versions/fabric-loader-0.19.5-26.3/saves/Bot  (pack format 121, 26.3 gamerule names)
-  - 1.21.11 -> versions/1.21.11-Fabric/saves/Bot            (pack format 94.1; also writes level.dat)
-Run:  py -3.13 singleplayer/build_test_map.py [--target 1.21.11]
+Target: versions/1.21.11-Fabric/saves/Bot (pack format 94.1; also writes level.dat).
+Run:  py -3.13 tools/singleplayer/build_test_map.py
 
 Arena: flat circular floor radius 30 at y=-61 (stand y=-60), barrier ring just outside, player at the west end
 and Bot1 at the east end facing each other (distance 47 blocks, inside the 48-block opponent tracking range).
@@ -15,7 +13,6 @@ Every duel: clears the arena (blocks, water, lava, cobweb, fire, dropped entitie
 kit, teleports both to opposite ends and calls `pvpbot neural Bot1 reset` so the model's match-tick input is 0.
 No mob spawning, no natural regeneration; a tick function stops the duel as soon as either side dies.
 """
-import argparse
 import gzip
 import json
 import math
@@ -24,42 +21,17 @@ import time
 from pathlib import Path
 
 GAME = Path(r"D:/.minecraft")
-TARGETS = {
-    "26.3": {
-        "save": GAME / "versions/fabric-loader-0.19.5-26.3/saves/Bot",
-        "pack_format": 121,
-        "write_level": False,
-        "build_version": 3,
-        "build_on_load": True,
-        "build_on_tick": False,
-    },
-    "1.21.11": {
-        "save": GAME / "versions/1.21.11-Fabric/saves/Bot",
-        "pack_format": [94, 1],
-        "write_level": True,
-        "data_version": 4671,
-        "version_name": "1.21.11",
-        # 1.21.11 runs #minecraft:load before the level exists, so world edits from load fail silently while the
-        # scoreboard marker still gets set; build the arena from the tick function once a real player is online.
-        # v5: recording lever switch recessed at the spot dug out behind the kit console.
-        "build_version": 5,
-        "build_on_load": False,
-        "build_on_tick": True,
-    },
-}
-PACK = FUNC = TAG = None   # set by select_target()
-SAVE_DIR = None
-TARGET = "26.3"
-
-
-def select_target(name):
-    global TARGET, SAVE_DIR, PACK, FUNC, TAG, BUILD_VERSION
-    TARGET = name
-    BUILD_VERSION = TARGETS[name]["build_version"]
-    SAVE_DIR = TARGETS[name]["save"]
-    PACK = SAVE_DIR / "datapacks/bot_control"
-    FUNC = PACK / "data/bot_control/function"
-    TAG = PACK / "data/minecraft/tags/function"
+SAVE_DIR = GAME / "versions/1.21.11-Fabric/saves/Bot"
+PACK = SAVE_DIR / "datapacks/bot_control"
+FUNC = PACK / "data/bot_control/function"
+TAG = PACK / "data/minecraft/tags/function"
+PACK_FORMAT = [94, 1]
+DATA_VERSION = 4671
+VERSION_NAME = "1.21.11"
+# 1.21.11 runs #minecraft:load before the level exists, so world edits from load fail silently while the
+# scoreboard marker still gets set; build the arena from the tick function once a real player is online.
+# v5: recording lever switch recessed at the spot dug out behind the kit console.
+BUILD_VERSION = 5
 
 R = 30                    # arena radius
 FLOOR_Y = -61             # top floor block y (players stand at y=-60)
@@ -70,7 +42,6 @@ WALL_H = 4
 CX, CZ = -368, 246
 PLAYER_START = (CX - 23.5, -60.0, CZ + 0.5)
 BOT_START = (CX + 23.5, -60.0, CZ + 0.5)
-BUILD_VERSION = 3
 # Recording switch: a lever recessed in the floor one block west of the middle kit command block, in the
 # spot the player dug out. Flipped ON, pvprecorder auto-records every duel against Bot1; OFF stops it.
 SWITCH_POS = (CX - 29, FLOOR_Y, CZ)   # (-397, -61, 246), lever sits on the dirt block below the floor
@@ -274,13 +245,9 @@ def setup(kit_name):
 
 
 def tick():
-    out = []
-    if TARGETS[TARGET]["build_on_tick"]:
-        out += [
-            "# 1.21.11: load runs before the level exists, so build the arena on the first tick with a real player online",
-            f"execute unless score #built bot_arena matches {BUILD_VERSION} if entity @a[name=!Bot1] run function bot_control:arena_build",
-        ]
-    out += [
+    out = [
+        "# 1.21.11: load runs before the level exists, so build the arena on the first tick with a real player online",
+        f"execute unless score #built bot_arena matches {BUILD_VERSION} if entity @a[name=!Bot1] run function bot_control:arena_build",
         "# stop the duel as soon as either side dies",
         "execute if score #duel bot_arena matches 1 as @a[name=!Bot1,scores={deaths=1..}] run function bot_control:duel_player_died",
         "execute if score #duel bot_arena matches 1 as @a[name=Bot1,scores={deaths=1..}] run function bot_control:duel_bot_died",
@@ -333,8 +300,6 @@ def load():
         "scoreboard players set #duel bot_arena 0",
         "scoreboard players set #lever bot_arena 0",
     ] + GAMERULES
-    if TARGETS[TARGET]["build_on_load"]:
-        out.append(f"execute unless score #built bot_arena matches {BUILD_VERSION} run function bot_control:arena_build")
     return out
 
 
@@ -387,8 +352,8 @@ def _list(elem_tid, items):
 
 
 def write_level_dat_1211():
-    """Create a 1.21.11 superflat world identical in layout to the 26.3 Bot save (bedrock 1 + dirt 2 + grass 1)."""
-    dv = TARGETS[TARGET]["data_version"]
+    """Create the 1.21.11 superflat world (bedrock 1 + dirt 2 + grass 1)."""
+    dv = DATA_VERSION
     overworld = _compound({
         "type": _str("minecraft:overworld"),
         "generator": _compound({
@@ -461,7 +426,7 @@ def write_level_dat_1211():
             "Disabled": _list(8, [_str("minecart_improvements"), _str("redstone_experiments"), _str("trade_rebalance")]),
         }),
         "Version": _compound({
-            "Id": _i(dv), "Name": _str(TARGETS[TARGET]["version_name"]),
+            "Id": _i(dv), "Name": _str(VERSION_NAME),
             "Series": _str("main"), "Snapshot": _b(0),
         }),
         "ServerBrands": _list(8, [_str("fabric")]),
@@ -483,13 +448,7 @@ def write_level_dat_1211():
 
 
 def main():
-    global PACK
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--target", choices=sorted(TARGETS), default="26.3")
-    args = ap.parse_args()
-    select_target(args.target)
-    if TARGETS[TARGET]["write_level"]:
-        write_level_dat_1211()
+    write_level_dat_1211()
     FUNC.mkdir(parents=True, exist_ok=True)
     (FUNC / "arena_build.mcfunction").write_text("\n".join(build_arena()) + "\n", encoding="utf-8")
     (FUNC / "console_place.mcfunction").write_text("\n".join(console_place()) + "\n", encoding="utf-8")
@@ -513,14 +472,8 @@ def main():
     TAG.mkdir(parents=True, exist_ok=True)
     (TAG / "load.json").write_text('{"values":["bot_control:load"]}\n', encoding="utf-8")
     (TAG / "tick.json").write_text('{"values":["bot_control:tick"]}\n', encoding="utf-8")
-    pf = TARGETS[TARGET]["pack_format"]
-    pack_meta = {"pack": {"description": "Bot duel start/pause control"}}
-    if isinstance(pf, list):
-        pack_meta["pack"]["min_format"] = pf
-        pack_meta["pack"]["max_format"] = pf
-    else:
-        pack_meta["pack"]["min_format"] = pf
-        pack_meta["pack"]["max_format"] = pf
+    pack_meta = {"pack": {"description": "Bot duel start/pause control",
+                          "min_format": PACK_FORMAT, "max_format": PACK_FORMAT}}
     (PACK / "pack.mcmeta").write_text(json.dumps(pack_meta, indent=2) + "\n", encoding="utf-8")
     for name in KITS:
         (FUNC / f"duel_{name}.mcfunction").write_text("\n".join(duel(name)) + "\n", encoding="utf-8")
