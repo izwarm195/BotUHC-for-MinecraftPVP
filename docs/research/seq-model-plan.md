@@ -372,3 +372,23 @@ docs/seq-model-plan.md  本文档
 - 训练器：chunk 池缓存 + 按模式直接采样（~0.2 s/step CPU 开销消失）、`shifted_labels` int16 缓存、每次刷新最优
   验证立即原子保存 checkpoint（防 OOM 丢权重）。默认权重与服务切到 v16（PID 45172，CPU 单步 13 ms）。
   详见 `docs/seq-results-20261222-v16.md`。
+
+## 15. v17 更新（2026-12-25 晚，最新全量数据重训 + 仓库统一）
+
+- 数据快照 `training/recordings/seq/all_20261225/`：1,802 录制 → 1,854 场 / 1,514,885 tick（全部 valid；
+  盾斧 922 / BUHC 790 / 剑 142；Bot1 19 场）；较 v16 快照 +323 场 / +258,623 tick（+20.6%，其中 12-23 后新录
+  298 场 / 235,561 tick）。划分 1,577 训练 / 277 验证。stun 覆盖：`self_cd>0.02` 307,915 tick、
+  `opp_cd>0.02` 137,309、`opp_blocking` 225,573、`opp_using` 463,108。
+- 模型与 v16 同配置（preset M4，26,084,277 参数），步数 7000 → 8000；最优 step 8000，val loss 2.627，
+  训练循环 1,470 s。权重 `training/runs/seq_all_M4_v17.pt` / `.cw.json`。首次启动在 step 4600 被外部打断，
+  从零重跑一次通过（同 seed 复现 step 4500 val 2.747）。
+- 公平对比（新快照同一 val）：fresh 51 场 v16 2.8015 → v17 **2.7467**（−0.055）；prevval 27 场 2.7046 → 2.7141
+  （+0.010）；all/unseen/new 基本持平（+0.002 / +0.000 / −0.001，且这三个子集对 v16 有旧数据泄漏优势）。
+- 破盾条件化：破盾机会攻击倾向 0.380→0.361（人类 0.246）、对手被破盾窗口 0.274→0.262（人类 0.192）、
+  自身冷却期右键按下率 0.0185→0.0183（人类 0.0121）、对手举盾时攻击倾向 0.136→0.132（人类 0.080），
+  四项均比 v16 更接近人类。
+- 仓库统一：`training/`（seq 训练+服务）、`mods/bot/`（pvpbot 1.21.11）、`mods/recorder/`（pvprecorder）、
+  `tools/`（测试地图/部署脚本）、`docs/`、`legacy/26.3/` 合并为一个仓库 `BotUHC-for-MinecraftPVP`
+  （GitHub `izwarm195/BotUHC-for-MinecraftPVP`，权重与录制数据不入库）。默认权重与服务切到 v17
+  （`127.0.0.1:25598`，`--device cpu`，`runs/neural_bot_live_v17.log`）。
+  详见 `docs/research/seq-results-20261225-v17.md`。
