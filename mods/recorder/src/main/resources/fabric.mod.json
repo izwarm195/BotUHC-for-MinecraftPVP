@@ -1,0 +1,22 @@
+{
+	"schemaVersion": 1,
+	"id": "pvprecorder",
+	"version": "${version}",
+	"name": "PvP Recorder",
+	"description": "Client-side match recorder and optional bot auto-battle: auto-detects mcbi, cntier, CNPVP (cnpvp.top) and GordonHim (gordonhim.com) duels from chat, toggles recording with Backspace, writes per-tick JSONL.gz, and can let a configured bot account fight detected duels or manual FFA opponents through a local Python policy (never recorded).",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"pl.pvp.recorder.PvpRecorderClient"
+		]
+	},
+	"mixins": [
+		"pvprecorder.mixins.json"
+	],
+	"depends": {
+		"fabricloader": ">=0.18.4",
+		"minecraft": "~1.21.11",
+		"java": ">=21",
+		"fabric-api": "*"
+	}
+}

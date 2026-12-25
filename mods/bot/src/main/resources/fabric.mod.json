@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "pvp_bot",
+  "version": "${version}",
+  "name": "PVP Bot",
+  "description": "Carpet fake-player bot driven tick-by-tick by a Python policy over a local TCP bridge (NeuralBridge), with skin sync and shield/crit fixes. A trimmed, English-only rewrite of Stepan1411/pvp-bot-fabric for the 1.21.11 neural test map.",
+  "authors": [
+    "Stepan1411",
+    "izwarm"
+  ],
+  "license": "Unlicense",
+  "icon": "assets/pvp_bot/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "org.pvpbot.PvpBotMod"
+    ]
+  },
+  "mixins": [
+    "pvpbot.mixins.json"
+  ],
+  "depends": {
+    "fabricloader": ">=0.18.4",
+    "minecraft": "~1.21.11",
+    "fabric-api": "*",
+    "carpet": "*"
+  }
+}

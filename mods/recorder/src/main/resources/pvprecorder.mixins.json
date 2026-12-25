@@ -1,0 +1,15 @@
+{
+	"required": true,
+	"package": "pl.pvp.recorder.mixin",
+	"compatibilityLevel": "JAVA_21",
+	"client": [
+		"MinecraftClientMixin",
+		"MinecraftClientAccessor",
+		"MouseMixin",
+		"ClientPlayNetworkHandlerMixin",
+		"KeyBindingAccessor"
+	],
+	"injectors": {
+		"defaultRequire": 1
+	}
+}

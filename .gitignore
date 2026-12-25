@@ -1,0 +1,37 @@
+# --- OS / editors ---
+.DS_Store
+.claude/
+.idea/
+.vscode/
+
+# --- Python ---
+__pycache__/
+*.pyc
+.venv/
+
+# --- Java / Gradle (only the wrapper is kept) ---
+.gradle/
+build/
+run/
+*.jar
+!**/gradle/wrapper/gradle-wrapper.jar
+
+# --- model weights, datasets and training outputs (large; weights go to GitHub Releases) ---
+*.pt
+*.npy
+*.npz
+*.mp4
+*.log
+*.bak
+/training/runs/
+/training/recordings/
+/training/videos/
+/training/client_dumps/
+/training/*.csv
+/training/client_arena_label.txt
+
+# --- secrets (passwords live in plain files next to the servers / client) ---
+*haslo*.txt
+
+# --- third-party mod jars copied next to the singleplayer test-map scripts ---
+/tools/singleplayer/*/mods/
